@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Fetch App</title>
+</head>
+<body>
+    <button id="getData">Get Data</button>
+    <button id="getList">Get List</button>
+    <br>
+    <br>
+
+    <form id="myForm">
+	<input type="text" name="firstname" id="firstname" value="Firstname">
+	<input type="text" name="lastname" id="lastname" value="lastname">
+	<button id="submitForm">Submit</button>
+    </form>
+	
+    <p id="posts"></p>
+    <p id="message"></p>
+    <p id="greeting"></p>
+
+    <script>
+	document.getElementById("getData").addEventListener("click", getData);
+	document.getElementById("getList").addEventListener("click", getList);
+	document.getElementById("submitForm").addEventListener("click", submitForm);
+
+	function getData(){
+	    fetch("https://mysite.itvarsity.org/api/fetch/get-data/")
+		.then(function(response){
+		    return response.text();
+		})
+		.then(function(data){
+		    document.getElementById("message").innerHTML = data;
+		});
+	}
+
+	function getList(){
+	    fetch("https://mysite.itvarsity.org/api/fetch/get-list/")
+		.then(function(response){
+		    return response.json();
+		})
+		.then(function(data){
+		    var output = "<h1>Posts</h1>";
+
+		    for(i = 0; i < data.length; i++){
+			output += `
+			    <ul>
+				<li><h2>${data[i][0]}</h2></li>
+				<li><b>${data[i][1]}</b></li>
+				<li>${data[i][2]}</li>
+			    </ul>
+			    `
+		    }
+
+		    document.getElementById("posts").innerHTML = output;
+		});
+	}
+
+	function submitForm(e){
+	    e.preventDefault();
+
+	    form = new FormData(document.querySelector("#myForm"));
+
+	    fetch("https://mysite.itvarsity.org/api/fetch/send-data/", {
+		method: "POST",
+		headers: {"Accept": 'application/json, */*'},
+		body: form
+	    })
+		.then(function(response){
+		    return response.text();
+		})
+		.then(function(data){
+		    document.getElementById("greeting").innerHTML = data;
+		})
+	}
+    </script>
+</body>
+</html>
